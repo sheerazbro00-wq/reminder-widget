@@ -1,0 +1,453 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Create app files
+        run: |
+          P=app/src/main/java/com/shery/reminder
+          R=app/src/main/res
+          mkdir -p $P $R/layout $R/xml $R/drawable $R/values
+          echo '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' | base64 -d > app/debug.p12
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.shery.reminder'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.shery.reminder'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode ${{ github.run_number }}
+                  versionName '2.0'
+              }
+              signingConfigs { debug { storeFile file('debug.p12'); storePassword 'android'; keyAlias 'key'; keyPassword 'android' } }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+              <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+              <application android:label="My Reminders" android:icon="@drawable/icon"
+                  android:theme="@style/AppTheme">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+                  <receiver android:name=".ReminderWidget" android:exported="false">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                      </intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+                  </receiver>
+                  <receiver android:name=".AlarmReceiver" android:exported="false">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                          <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                      </intent-filter>
+                  </receiver>
+              </application>
+          </manifest>
+          EOF
+
+          cat > $R/xml/widget_info.xml <<'EOF'
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="250dp" android:minHeight="180dp"
+              android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000"
+              android:initialLayout="@layout/widget"
+              android:widgetCategory="home_screen"/>
+          EOF
+
+          cat > $R/values/styles.xml <<'EOF'
+          <resources>
+              <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:colorAccent">#818CF8</item>
+                  <item name="android:windowBackground">@drawable/screen</item>
+                  <item name="android:statusBarColor">#0F0D2E</item>
+                  <item name="android:navigationBarColor">#0F0D2E</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > $R/drawable/screen.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#0F0D2E"/>
+              <corners android:radius="0dp"/>
+          </shape>
+          EOF
+
+          cat > $R/drawable/bg.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#1E1B4B"/>
+              <corners android:radius="24dp"/>
+          </shape>
+          EOF
+
+          cat > $R/drawable/card.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#2E2A66"/>
+              <corners android:radius="14dp"/>
+          </shape>
+          EOF
+
+          cat > $R/drawable/button.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#6366F1"/>
+              <corners android:radius="14dp"/>
+          </shape>
+          EOF
+
+          cat > $R/drawable/icon.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+              <path android:fillColor="#6366F1" android:pathData="M24,0a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M24,10c-6,0 -10,5 -10,11v8l-3,4v2h26v-2l-3,-4v-8c0,-6 -4,-11 -10,-11zM20,37a4,4 0,0 0,8 0z"/>
+          </vector>
+          EOF
+
+          {
+            cat <<'EOF'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:padding="12dp" android:background="@drawable/bg">
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                  <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                      android:text="My Reminders" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+                  <TextView android:id="@+id/add" android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/button"
+                      android:gravity="center" android:text="+" android:textColor="#FFFFFF" android:textSize="24sp"/>
+              </LinearLayout>
+          EOF
+            for i in 0 1 2 3 4; do
+              echo "<TextView android:id=\"@+id/row$i\" android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:layout_marginTop=\"6dp\" android:padding=\"9dp\" android:background=\"@drawable/card\" android:textColor=\"#FFFFFF\" android:textSize=\"13sp\" android:maxLines=\"2\" android:ellipsize=\"end\"/>"
+            done
+            echo "</LinearLayout>"
+          } > $R/layout/widget.xml
+
+          cat > $P/Store.java <<'EOF'
+          package com.shery.reminder;
+
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.net.Uri;
+          import java.text.SimpleDateFormat;
+          import java.util.*;
+
+          class Store {
+              static class Item {
+                  long id, time;
+                  String title;
+                  Item(long id, long time, String title) { this.id = id; this.time = time; this.title = title; }
+                  String when() {
+                      return new SimpleDateFormat("d MMM, h:mm a", Locale.US).format(new Date(time));
+                  }
+              }
+
+              private static SharedPreferences prefs(Context c) {
+                  return c.getSharedPreferences("reminders", Context.MODE_PRIVATE);
+              }
+
+              static List<Item> all(Context c) {
+                  List<Item> list = new ArrayList<>();
+                  for (Map.Entry<String, ?> e : prefs(c).getAll().entrySet()) {
+                      String[] v = ((String) e.getValue()).split("\\|", 2);
+                      list.add(new Item(Long.parseLong(e.getKey()), Long.parseLong(v[0]), v[1]));
+                  }
+                  Collections.sort(list, (a, b) -> Long.compare(a.time, b.time));
+                  return list;
+              }
+
+              static void add(Context c, String title, long time) {
+                  long id = System.currentTimeMillis();
+                  prefs(c).edit().putString(String.valueOf(id), time + "|" + title).commit();
+                  schedule(c, new Item(id, time, title));
+                  ReminderWidget.refresh(c);
+              }
+
+              static void remove(Context c, long id) {
+                  prefs(c).edit().remove(String.valueOf(id)).commit();
+                  c.getSystemService(AlarmManager.class).cancel(alarm(c, id, ""));
+                  ReminderWidget.refresh(c);
+              }
+
+              private static PendingIntent alarm(Context c, long id, String title) {
+                  Intent i = new Intent(c, AlarmReceiver.class)
+                          .setData(Uri.parse("reminder://" + id))
+                          .putExtra("title", title);
+                  return PendingIntent.getBroadcast(c, 0, i,
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              }
+
+              static void schedule(Context c, Item item) {
+                  if (item.time <= System.currentTimeMillis()) return;
+                  AlarmManager am = c.getSystemService(AlarmManager.class);
+                  am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, item.time, alarm(c, item.id, item.title));
+              }
+          }
+          EOF
+
+          cat > $P/AlarmReceiver.java <<'EOF'
+          package com.shery.reminder;
+
+          import android.app.*;
+          import android.content.*;
+
+          public class AlarmReceiver extends BroadcastReceiver {
+              @Override
+              public void onReceive(Context c, Intent intent) {
+                  String title = intent.getStringExtra("title");
+                  if (title == null) {
+                      for (Store.Item item : Store.all(c)) Store.schedule(c, item);
+                      ReminderWidget.refresh(c);
+                      return;
+                  }
+                  NotificationManager nm = c.getSystemService(NotificationManager.class);
+                  nm.createNotificationChannel(new NotificationChannel(
+                          "reminders", "Reminders", NotificationManager.IMPORTANCE_HIGH));
+                  PendingIntent open = PendingIntent.getActivity(c, 0,
+                          new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+                  nm.notify(intent.getData().hashCode(), new Notification.Builder(c, "reminders")
+                          .setSmallIcon(android.R.drawable.ic_popup_reminder)
+                          .setContentTitle("Reminder")
+                          .setContentText(title)
+                          .setContentIntent(open)
+                          .setAutoCancel(true)
+                          .build());
+                  ReminderWidget.refresh(c);
+              }
+          }
+          EOF
+
+          cat > $P/ReminderWidget.java <<'EOF'
+          package com.shery.reminder;
+
+          import android.app.PendingIntent;
+          import android.appwidget.*;
+          import android.content.*;
+          import android.net.Uri;
+          import android.view.View;
+          import android.widget.RemoteViews;
+          import java.util.List;
+
+          public class ReminderWidget extends AppWidgetProvider {
+              private static final int[] ROWS = {R.id.row0, R.id.row1, R.id.row2, R.id.row3, R.id.row4};
+
+              @Override
+              public void onUpdate(Context c, AppWidgetManager m, int[] ids) { refresh(c); }
+
+              @Override
+              public void onReceive(Context c, Intent intent) {
+                  if ("done".equals(intent.getAction())) {
+                      Store.remove(c, Long.parseLong(intent.getData().getLastPathSegment()));
+                  } else {
+                      super.onReceive(c, intent);
+                  }
+              }
+
+              static void refresh(Context c) {
+                  List<Store.Item> items = Store.all(c);
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+                  v.setOnClickPendingIntent(R.id.add, PendingIntent.getActivity(c, 0,
+                          new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
+                  for (int i = 0; i < ROWS.length; i++) {
+                      if (i < items.size()) {
+                          Store.Item item = items.get(i);
+                          Intent done = new Intent(c, ReminderWidget.class)
+                                  .setAction("done")
+                                  .setData(Uri.parse("done://item/" + item.id));
+                          v.setViewVisibility(ROWS[i], View.VISIBLE);
+                          v.setTextViewText(ROWS[i], "\u25CB  " + item.title + "\n     " + item.when());
+                          v.setOnClickPendingIntent(ROWS[i],
+                                  PendingIntent.getBroadcast(c, 0, done, PendingIntent.FLAG_IMMUTABLE));
+                      } else if (i == 0) {
+                          v.setViewVisibility(ROWS[i], View.VISIBLE);
+                          v.setTextViewText(ROWS[i], "Koi reminder nahi. + dabayein");
+                      } else {
+                          v.setViewVisibility(ROWS[i], View.GONE);
+                      }
+                  }
+                  AppWidgetManager.getInstance(c).updateAppWidget(
+                          new ComponentName(c, ReminderWidget.class), v);
+              }
+          }
+          EOF
+
+          cat > $P/MainActivity.java <<'EOF'
+          package com.shery.reminder;
+
+          import android.app.*;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.os.*;
+          import android.text.format.DateFormat;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.widget.*;
+          import java.util.*;
+
+          public class MainActivity extends Activity {
+              private LinearLayout list;
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+                  }
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setPadding(dp(20), dp(24), dp(20), 0);
+
+                  TextView heading = text("My Reminders", 28, "#FFFFFF");
+                  heading.setTypeface(Typeface.DEFAULT_BOLD);
+                  TextView sub = text("Kuch bhi bhoolne nahi denge", 14, "#A5B4FC");
+                  sub.setPadding(0, dp(4), 0, dp(20));
+
+                  EditText input = new EditText(this);
+                  input.setHint("Kya yaad dilana hai?");
+                  input.setTextColor(Color.WHITE);
+                  input.setHintTextColor(Color.parseColor("#8B89B8"));
+                  input.setBackgroundResource(R.drawable.card);
+                  input.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+                  TextView add = text("+  Date aur time chunein", 16, "#FFFFFF");
+                  add.setTypeface(Typeface.DEFAULT_BOLD);
+                  add.setGravity(Gravity.CENTER);
+                  add.setBackgroundResource(R.drawable.button);
+                  add.setPadding(0, dp(15), 0, dp(15));
+                  add.setOnClickListener(x -> {
+                      String title = input.getText().toString().trim();
+                      if (title.isEmpty()) { toast("Pehle reminder likhein"); return; }
+                      pick(title, input);
+                  });
+
+                  list = new LinearLayout(this);
+                  list.setOrientation(LinearLayout.VERTICAL);
+                  list.setPadding(0, dp(10), 0, dp(20));
+                  ScrollView scroll = new ScrollView(this);
+                  scroll.addView(list);
+
+                  root.addView(heading);
+                  root.addView(sub);
+                  root.addView(input);
+                  root.addView(add, spaced());
+                  root.addView(scroll);
+                  setContentView(root);
+              }
+
+              @Override
+              protected void onResume() { super.onResume(); show(); }
+
+              private void pick(String title, EditText input) {
+                  Calendar cal = Calendar.getInstance();
+                  new DatePickerDialog(this, (d, y, m, day) ->
+                      new TimePickerDialog(this, (t, h, min) -> {
+                          cal.set(y, m, day, h, min, 0);
+                          if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+                              toast("Yeh time guzar chuka hai");
+                              return;
+                          }
+                          Store.add(this, title, cal.getTimeInMillis());
+                          input.setText("");
+                          show();
+                      }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE),
+                              DateFormat.is24HourFormat(this)).show(),
+                      cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+              }
+
+              private void show() {
+                  list.removeAllViews();
+                  List<Store.Item> items = Store.all(this);
+                  if (items.isEmpty()) {
+                      TextView empty = text("Abhi koi reminder nahi", 15, "#8B89B8");
+                      empty.setGravity(Gravity.CENTER);
+                      empty.setPadding(0, dp(50), 0, 0);
+                      list.addView(empty);
+                  }
+                  for (Store.Item item : items) {
+                      boolean late = item.time <= System.currentTimeMillis();
+                      LinearLayout card = new LinearLayout(this);
+                      card.setGravity(Gravity.CENTER_VERTICAL);
+                      card.setBackgroundResource(R.drawable.card);
+                      card.setPadding(dp(16), dp(14), dp(10), dp(14));
+
+                      LinearLayout words = new LinearLayout(this);
+                      words.setOrientation(LinearLayout.VERTICAL);
+                      words.addView(text(item.title, 17, "#FFFFFF"));
+                      words.addView(text(item.when(), 13, late ? "#FCA5A5" : "#A5B4FC"));
+
+                      TextView done = text("\u2713", 22, "#FFFFFF");
+                      done.setGravity(Gravity.CENTER);
+                      done.setBackgroundResource(R.drawable.button);
+                      done.setOnClickListener((View x) -> { Store.remove(this, item.id); show(); });
+
+                      card.addView(words, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                      card.addView(done, new LinearLayout.LayoutParams(dp(44), dp(44)));
+                      list.addView(card, spaced());
+                  }
+                  ReminderWidget.refresh(this);
+              }
+
+              private TextView text(String value, int size, String color) {
+                  TextView t = new TextView(this);
+                  t.setText(value);
+                  t.setTextSize(size);
+                  t.setTextColor(Color.parseColor(color));
+                  return t;
+              }
+
+              private LinearLayout.LayoutParams spaced() {
+                  LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+                  p.topMargin = dp(12);
+                  return p;
+              }
+
+              private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
+              private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+          }
+          EOF
+
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk MyReminders.apk
+          gh release create v${{ github.run_number }} MyReminders.apk --repo ${{ github.repository }} --title "My Reminders ${{ github.run_number }}" --notes "APK"
